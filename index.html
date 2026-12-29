@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Teaching Portfolio — Karen Michell Romero Madrid</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for clean academic & classroom icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1E3A5F',
+            navyDark: '#142740',
+            slateSoft: '#F4F6F9',
+            sage: '#2F7A65',
+            sageLight: '#E8F3EF',
+            amberAccent: '#D9822B',
+            amberLight: '#FDF3E7',
+          },
+          fontFamily: {
+            calibri: ['Calibri', "'Segoe UI'", 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base Typography enforcing Calibri 12pt, 1.5 line-height, Justified prose */
+    html, body {
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+      background-color: #F4F6F9;
+      color: #1F2937;
+      scroll-behavior: smooth;
+    }
+
+    .prose-apa {
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      text-align: justify;
+      color: #243040;
+    }
+
+    .apa-ref {
+      font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      text-align: left;
+      padding-left: 2em;
+      text-indent: -2em;
+      margin-bottom: 1.15rem;
+      word-break: break-word;
+    }
+
+    /* Slide transitions */
+    .slide-panel {
+      display: none;
+      animation: fadeSlide 0.35s ease-out;
+    }
+    .slide-panel.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Wheel container */
+    #wheelCanvas {
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #E9EDF3; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+
+    /* Print to PDF styles */
+    @media print {
+      aside, header, footer, .no-print { display: none !important; }
+      main { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+      .slide-panel { display: block !important; page-break-after: always; box-shadow: none !important; border: 1px solid #CBD5E1; margin-bottom: 16px; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="font-calibri min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 bg-navy text-white px-4 py-3 flex items-center justify-between shadow-md no-print">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobileMenuBtn" class="p-2 rounded-lg hover:bg-white/10 focus:outline-none" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      <span class="font-bold text-sm truncate">Digital Teaching Portfolio</span>
+    </div>
+    <span id="mobileSlideCounter" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full whitespace-nowrap">Slide 1 of 12</span>
+  </header>
+
+  <!-- Fixed Left Sidebar Navigation & Progress Tracker -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-navy text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-xl no-print">
+    <!-- Branding -->
+    <div class="p-5 border-b border-white/15 flex items-start justify-between">
+      <div>
+        <div class="flex items-center gap-2 text-amberAccent font-bold text-xs tracking-wider uppercase mb-1">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>5th-Grade EFL Portfolio</span>
+        </div>
+        <h2 class="text-base font-bold leading-snug text-white">Karen Michell Romero Madrid</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Panama • December 2026</p>
+      </div>
+      <button id="closeSidebarBtn" class="lg:hidden p-1.5 text-slate-300 hover:text-white rounded-lg" aria-label="Close sidebar">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Live Progress Bar -->
+    <div class="px-5 py-3.5 bg-navyDark/60 border-b border-white/10">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="text-slate-300 font-medium">Portfolio Progress</span>
+        <span id="progressText" class="font-bold text-amberAccent">1 / 12 (8%)</span>
+      </div>
+      <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-sage transition-all duration-500 rounded-full" style="width: 8.33%"></div>
+      </div>
+    </div>
+
+    <!-- 12 Slides Navigation List -->
+    <nav id="slideNavList" class="flex-1 overflow-y-auto py-3 px-3 space-y-1"></nav>
+
+    <!-- Sidebar Footer Actions -->
+    <div class="p-4 border-t border-white/15 space-y-2 bg-navyDark/40">
+      <button onclick="window.print()" class="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-print"></i> Print / Save as PDF
+      </button>
+      <div class="text-[11px] text-center text-slate-400">
+        Calibri 12pt • 1.5 Spacing • APA 7th Ed.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden no-print"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 lg:ml-72 min-h-screen flex flex-col justify-between">
+    <!-- Top Desktop Utility Bar -->
+    <div class="hidden lg:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-3.5 sticky top-0 z-30 no-print">
+      <div class="flex items-center gap-3">
+        <span id="topSlideBadge" class="inline-flex items-center gap-1.5 bg-navy/10 text-navy font-bold text-xs px-3 py-1 rounded-full">
+          Slide 1 of 12
+        </span>
+        <span id="topSlideTitle" class="text-sm font-semibold text-slate-700">Cover Page</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="topPrevBtn" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+          <i class="fa-solid fa-chevron-left text-[10px]"></i> Previous
+        </button>
+        <button id="topNextBtn" class="px-3.5 py-1.5 rounded-lg bg-navy text-white hover:bg-navyDark text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5">
+          Next <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slides Container -->
+    <div class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+
+      <!-- ==================== SLIDE 1: COVER PAGE ==================== -->
+      <section class="slide-panel active bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-slide="1" data-title="Cover Page">
+        <div class="relative bg-gradient-to-br from-navy via-navyDark to-sage p-8 sm:p-12 text-white">
+          <div class="grid md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-7 space-y-5">
+              <span class="inline-flex items-center gap-2 bg-amberAccent/20 border border-amberAccent/40 text-amberLight text-xs font-bold px-3 py-1 rounded-full tracking-wide uppercase">
+                <i class="fa-solid fa-laptop-code"></i> Technology in English Language Teaching
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-bold leading-tight">
+                Digital Teaching Portfolio: Technology Use in English Language Teaching
+              </h1>
+              <p class="text-base sm:text-lg text-slate-200 font-normal leading-relaxed">
+                Practical Artifacts, Feedback, and Reflection for 5th-Grade EFL Instruction
+              </p>
+              <div class="pt-2">
+                <button onclick="goToSlide(2)" class="px-6 py-3 rounded-xl bg-amberAccent hover:bg-amber-600 text-white font-bold text-sm shadow-lg transition inline-flex items-center gap-2">
+                  Start Exploring <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="md:col-span-5">
+              <div class="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/15 bg-white/10">
+                <img
+                  src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80"
+                  alt="Elementary classroom digital learning"
+                  class="w-full h-60 object-cover"
+                  onerror="this.src='https://placehold.co/600x400/1E3A5F/FFFFFF?text=5th-Grade+EFL+Portfolio'"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Metadata Footer Card -->
+        <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white">
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider mb-1"><i class="fa-solid fa-user-tie mr-1.5 text-sage"></i>Author</div>
+            <div class="text-sm font-bold text-slate-800">Karen Michell Romero Madrid</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider mb-1"><i class="fa-solid fa-chalkboard-user mr-1.5 text-sage"></i>Role & Context</div>
+            <div class="text-sm font-bold text-slate-800">Elementary English Teacher — 5th Grade (Panama)</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider mb-1"><i class="fa-solid fa-layer-group mr-1.5 text-sage"></i>Platform</div>
+            <div class="text-sm font-bold text-slate-800">Interactive HTML Portfolio / Canva Pro Companion</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider mb-1"><i class="fa-solid fa-calendar-days mr-1.5 text-sage"></i>Date</div>
+            <div class="text-sm font-bold text-slate-800">December 2026</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: CONTEXTUAL PROFILE ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="2" data-title="Contextual Profile">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 2 • Context & Needs Analysis</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Contextual Profile: 5th-Grade EFL Classroom</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7">
+            <p class="prose-apa">
+              This portfolio reflects an elementary English as a Foreign Language (EFL) classroom in Panama serving 5th-grade students (ages 10–11) in daily 65-minute periods. Learners are predominantly at a beginner to high-beginner level (CEFR A1) and engage best through visual flashcards, physical movement games, and short collaborative tasks. Instruction takes place in a standard classroom equipped with a teacher-operated laptop, projector, speakers, and intermittent internet access, while students have limited or inconsistent personal devices at home. Consequently, technology is deployed as a shared projection resource and for low-bandwidth home practice. The central instructional need is strengthening oral participation, vocabulary retention, and speaking confidence. As Adeshina (2024) notes, digital resources become transformative when aligned with learner realities rather than treated as mere worksheet substitutes.
+            </p>
+          </div>
+          <div class="md:col-span-5">
+            <img
+              src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=800&q=80"
+              alt="Elementary students engaged in learning"
+              class="w-full h-56 object-cover rounded-xl shadow-md border border-slate-200"
+              onerror="this.src='https://placehold.co/600x400/2F7A65/FFFFFF?text=5th-Grade+Classroom'"
+            />
+          </div>
+        </div>
+
+        <!-- 4 Visual Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slateSoft border-t-4 border-navy shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-navy/10 text-navy flex items-center justify-center mb-3">
+              <i class="fa-solid fa-children text-lg"></i>
+            </div>
+            <h3 class="font-bold text-navy text-sm mb-1">Learners</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">5th grade (ages 10–11), CEFR A1. Visual, active, and collaborative learners in daily 65-minute English classes.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border-t-4 border-sage shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-sage/10 text-sage flex items-center justify-center mb-3">
+              <i class="fa-solid fa-school text-lg"></i>
+            </div>
+            <h3 class="font-bold text-navy text-sm mb-1">Environment</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Standard elementary classroom in Panama supporting flashcards, TPR movement, and small-group tasks.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border-t-4 border-amberAccent shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-amberAccent/15 text-amberAccent flex items-center justify-center mb-3">
+              <i class="fa-solid fa-wifi text-lg"></i>
+            </div>
+            <h3 class="font-bold text-navy text-sm mb-1">Available Tech</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Teacher laptop, projector, speakers, intermittent Wi-Fi; limited home devices requiring low-bandwidth options.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border-t-4 border-navy shadow-sm">
+            <div class="w-10 h-10 rounded-lg bg-navy/10 text-navy flex items-center justify-center mb-3">
+              <i class="fa-solid fa-comments text-lg"></i>
+            </div>
+            <h3 class="font-bold text-navy text-sm mb-1">Teaching Need</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Boost oral participation, vocabulary retention, and speaking confidence through purposeful digital scaffolding.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: TECHNOLOGY INTEGRATION MAP ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="3" data-title="Technology Integration Map">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 3 • Conceptual Framework</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Technology Integration Map: From Theory to Practice</h2>
+        </div>
+
+        <p class="text-xs text-slate-500 font-semibold uppercase tracking-wide flex items-center gap-2">
+          <i class="fa-solid fa-hand-pointer text-amberAccent"></i> Click any node below to highlight its classroom connection
+        </p>
+
+        <!-- Interactive Concept Map Grid -->
+        <div class="relative bg-slateSoft rounded-2xl p-6 border border-slate-200">
+          <!-- Center Hub -->
+          <div class="flex justify-center mb-6">
+            <div class="bg-navy text-white px-6 py-4 rounded-2xl shadow-lg text-center max-w-md border-4 border-amberAccent">
+              <div class="text-xs uppercase tracking-wider text-amberLight font-bold mb-1">Core Hub</div>
+              <div class="text-lg font-bold leading-snug">Meaningful Technology Integration (5th-Grade EFL)</div>
+            </div>
+          </div>
+
+          <!-- Connecting Arrows Visual Indicator -->
+          <div class="hidden md:flex justify-around text-slate-400 text-xl -mt-3 mb-3 px-12">
+            <i class="fa-solid fa-arrow-down-long"></i>
+            <i class="fa-solid fa-arrow-down-long"></i>
+            <i class="fa-solid fa-arrow-down-long"></i>
+            <i class="fa-solid fa-arrow-down-long"></i>
+          </div>
+
+          <!-- 4 Interactive Nodes -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="selectMapNode(this, 'TPACK Framework', 'Balances English A1 content knowledge, communicative pedagogy, and accessible classroom technology within daily 65-minute periods (Bueno et al., 2023).')" class="map-node text-left p-5 rounded-xl bg-white border-2 border-navy shadow-sm hover:shadow-md transition focus:outline-none">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-navy/10 text-navy text-xs font-bold">Node 1</span>
+                <i class="fa-solid fa-diagram-project text-navy"></i>
+              </div>
+              <h3 class="font-bold text-navy text-base mb-1">TPACK Framework (Bueno et al., 2023)</h3>
+              <p class="prose-apa text-sm">Balances content knowledge (A1 English vocabulary and structures), pedagogy (communicative tasks and games), and accessible technology.</p>
+            </button>
+
+            <button onclick="selectMapNode(this, 'Multimedia Learning', 'Integrates visual flashcards, audio prompts, and projected slides to strengthen dual coding, memory retention, and learner engagement (Abdulrahaman et al., 2020).')" class="map-node text-left p-5 rounded-xl bg-white border-2 border-sage shadow-sm hover:shadow-md transition focus:outline-none">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-sage/10 text-sage text-xs font-bold">Node 2</span>
+                <i class="fa-solid fa-photo-film text-sage"></i>
+              </div>
+              <h3 class="font-bold text-sage text-base mb-1">Multimedia Learning (Abdulrahaman et al., 2020)</h3>
+              <p class="prose-apa text-sm">Integrates visual flashcards, audio prompts, and projected interactive slides to reinforce comprehension and active engagement.</p>
+            </button>
+
+            <button onclick="selectMapNode(this, 'Teacher Digital Literacy', 'Guides the selection of safe, ad-free, age-appropriate tools, offline backup plans, and ethical digital habits for young learners (Chan et al., 2025).')" class="map-node text-left p-5 rounded-xl bg-white border-2 border-amberAccent shadow-sm hover:shadow-md transition focus:outline-none">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amberAccent/15 text-amberAccent text-xs font-bold">Node 3</span>
+                <i class="fa-solid fa-shield-halved text-amberAccent"></i>
+              </div>
+              <h3 class="font-bold text-amberAccent text-base mb-1">Teacher Digital Literacy (Chan et al., 2025)</h3>
+              <p class="prose-apa text-sm">Guides selection of safe, ad-free, age-appropriate tools, offline backup planning, and responsible digital habits for minors.</p>
+            </button>
+
+            <button onclick="selectMapNode(this, 'Classroom Applications', 'Translates theory into Wordwall speaking wheels, Google Docs & Vocaroo feedback loops, and moderated Padlet interaction walls.')" class="map-node text-left p-5 rounded-xl bg-white border-2 border-navy shadow-sm hover:shadow-md transition focus:outline-none">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-navy/10 text-navy text-xs font-bold">Node 4</span>
+                <i class="fa-solid fa-chalkboard text-navy"></i>
+              </div>
+              <h3 class="font-bold text-navy text-base mb-1">Classroom Applications</h3>
+              <p class="prose-apa text-sm">Connects theory directly to Wordwall speaking games, Google Docs/Vocaroo feedback loops, and guided Padlet interaction walls.</p>
+            </button>
+          </div>
+
+          <!-- Dynamic Focus Box -->
+          <div id="mapFocusBox" class="mt-5 p-4 rounded-xl bg-sageLight border border-sage/30 flex items-start gap-3">
+            <i class="fa-solid fa-lightbulb text-sage text-lg mt-0.5"></i>
+            <div>
+              <h4 id="mapFocusTitle" class="font-bold text-navy text-sm">Interactive Spotlight: Select a Node</h4>
+              <p id="mapFocusDesc" class="text-sm text-slate-700 mt-0.5">Click any of the four framework cards above to inspect how it supports purposeful 5th-grade EFL teaching.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="prose-apa bg-slateSoft p-4 rounded-xl border-l-4 border-navy">
+          This visual map illustrates how core course frameworks inform purposeful technology decisions in a 5th-grade classroom, ensuring that every digital tool addresses a specific language-learning objective rather than acting as isolated entertainment.
+        </p>
+      </section>
+
+      <!-- ==================== SLIDE 4: DIGITAL TOOL EVALUATION CARD ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="4" data-title="Digital Tool Evaluation Card">
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 4 • Tool Evaluation</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Digital Tool Evaluation Card: Wordwall</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 bg-sageLight text-sage border border-sage/30 font-bold text-xs px-3 py-1.5 rounded-full">
+            <i class="fa-solid fa-print"></i> Online & Offline Printable Backup
+          </span>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slateSoft border border-slate-200 flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-navy text-white flex items-center justify-center text-xl font-bold shadow">W</div>
+            <div>
+              <div class="font-bold text-navy text-base">Wordwall (<span class="text-sage">wordwall.net</span>)</div>
+              <div class="text-xs text-slate-600">Interactive Teaching Resource & Gamification Platform</div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 bg-white px-3 py-1 rounded-lg border border-slate-200">Target Level: CEFR A1 • 5th Grade</span>
+        </div>
+
+        <!-- 2x2 Evaluation Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="p-5 rounded-xl bg-white border border-slate-200 border-t-4 border-t-navy shadow-sm">
+            <h3 class="font-bold text-navy text-base mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-navy"></i> Pedagogical Purpose
+            </h3>
+            <p class="prose-apa">
+              Supports vocabulary reinforcement, reading comprehension, and sentence-structure practice through gamified templates (matching pairs, random wheel prompts, and quick checks) in 5th-grade EFL classes, aligning with multimedia learning principles (Abdulrahaman et al., 2020).
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-white border border-slate-200 border-t-4 border-t-sage shadow-sm">
+            <h3 class="font-bold text-sage text-base mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-sage"></i> Benefits
+            </h3>
+            <p class="prose-apa">
+              Allows whole-class projection with a single teacher device, offers printable PDF options for offline backup, and delivers immediate visual feedback that lowers speaking anxiety among A1 learners.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-white border border-slate-200 border-t-4 border-t-amberAccent shadow-sm">
+            <h3 class="font-bold text-amberAccent text-base mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amberAccent"></i> Limitations
+            </h3>
+            <p class="prose-apa">
+              Relies on internet connectivity for live interactive play; the free tier restricts customizable activities, and overuse can encourage speed over deep production if not paired with communicative follow-ups.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-white border border-slate-200 border-t-4 border-t-navy shadow-sm">
+            <h3 class="font-bold text-navy text-base mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-shield-cat text-navy"></i> Ethical Considerations
+            </h3>
+            <p class="prose-apa">
+              Avoids requiring student-owned accounts for minors to protect privacy; following teacher digital literacy standards (Chan et al., 2025), teachers should verify ad-free views and enforce respectful turn-taking norms.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: FEEDBACK SAMPLE (PART 1) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="5" data-title="Feedback Sample (Part 1)">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 5 • Technology-Mediated Feedback (1 of 2)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Technology-Mediated Feedback Sample: Writing Task</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slateSoft p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-xs font-bold text-navy uppercase">Task Context</span>
+            <p class="text-sm text-slate-700 mt-0.5">5th-grade daily routine writing task (4–5 sentences using simple present tense).</p>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-sage uppercase">Digital Feedback Channel</span>
+            <p class="text-sm text-slate-700 mt-0.5">Google Docs comment threads + Vocaroo audio note (clickable link / QR code).</p>
+          </div>
+        </div>
+
+        <!-- Realistic Google Docs Mockup -->
+        <div class="border border-slate-300 rounded-xl overflow-hidden shadow-md bg-slate-100">
+          <!-- Mock Toolbar -->
+          <div class="bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-file-lines text-blue-600 text-lg"></i>
+              <span class="font-bold text-slate-800 text-sm">My_Daily_Routine_5thGrade.docx</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded">Draft 1</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-400 text-xs">
+              <i class="fa-solid fa-bold"></i><i class="fa-solid fa-italic"></i><i class="fa-solid fa-underline"></i>
+              <span class="text-sage font-semibold"><i class="fa-solid fa-comment-dots mr-1"></i>1 Comment</span>
+            </div>
+          </div>
+
+          <!-- Document Body + Comment Sidebar -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 p-5">
+            <div class="lg:col-span-7 bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+              <div class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-3">Original Student Performance</div>
+              <p class="prose-apa">
+                In the morning I wake up at 6 o'clock. I brush my
+                <mark onclick="highlightCommentBubble()" class="bg-amber-200 px-1 rounded font-semibold cursor-pointer hover:bg-amber-300 transition" title="Click to view teacher comment">teets</mark>
+                and eat breakfast. Then I go to school by bus. In the afternoon I play soccer with my friends and do my homework. I go to bed at 9.
+              </p>
+            </div>
+
+            <!-- Feedback Bubbles -->
+            <div class="lg:col-span-5 space-y-3">
+              <!-- Written Comment Bubble -->
+              <div id="writtenCommentCard" class="bg-white p-4 rounded-xl border-2 border-amberAccent shadow-sm transition">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-navy text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-amberAccent"></i> Written Comment (Accuracy)
+                  </span>
+                  <span class="text-[11px] text-slate-400">Ms. Romero</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  "Great routine sequence! Check the spelling of <strong>'teets'</strong>—remember the irregular plural of <em>tooth</em>."
+                </p>
+              </div>
+
+              <!-- Interactive Audio Note (Web Speech API) -->
+              <div class="bg-sageLight p-4 rounded-xl border border-sage/40 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-bold text-sage text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone-lines"></i> Vocaroo Voice Note (Fluency)
+                  </span>
+                  <span id="audioStatus" class="text-[11px] font-semibold text-slate-500">Ready</span>
+                </div>
+                <p class="text-xs text-slate-700 italic mb-3">
+                  "Strong effort with simple present verbs. Try adding one detail about what you eat for breakfast or your favorite subject."
+                </p>
+                <div class="flex items-center gap-2">
+                  <button onclick="playTeacherAudio()" class="flex-1 py-2 px-3 rounded-lg bg-sage hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-play"></i> Play Vocaroo Voice Note
+                  </button>
+                  <button onclick="stopAudio()" class="py-2 px-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold" title="Stop audio">
+                    <i class="fa-solid fa-stop"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: FEEDBACK SAMPLE (PART 2) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="6" data-title="Feedback Sample (Part 2)">
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 6 • Technology-Mediated Feedback (2 of 2)</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Expected Improvement & Revision Impact</h2>
+          </div>
+          <button id="toggleCompareBtn" onclick="toggleFeedbackCompare()" class="px-4 py-2 rounded-xl bg-navy text-white hover:bg-navyDark text-xs font-bold inline-flex items-center gap-2 transition shadow-sm">
+            <i class="fa-solid fa-code-compare"></i> Compare Before vs. After
+          </button>
+        </div>
+
+        <!-- Comparison View Container -->
+        <div id="compareContainer" class="grid grid-cols-1 gap-5">
+          <!-- Before Card (Hidden until toggled) -->
+          <div id="beforeCard" class="hidden p-5 rounded-xl bg-amberLight border border-amberAccent/40">
+            <div class="text-xs font-bold text-amberAccent uppercase tracking-wider mb-2">Original Draft (Before Feedback)</div>
+            <p class="prose-apa">
+              In the morning I wake up at 6 o'clock. I brush my <span class="bg-red-200 px-1 rounded font-semibold">teets</span> and eat breakfast. Then I go to school by bus. In the afternoon I play soccer with my friends and do my homework. I go to bed at 9.
+            </p>
+          </div>
+
+          <!-- After Card (Always visible) -->
+          <div class="p-5 rounded-xl bg-sageLight border-2 border-sage">
+            <div class="text-xs font-bold text-sage uppercase tracking-wider mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-circle-check"></i> Revised Student Performance (Expected Improvement)
+            </div>
+            <p class="prose-apa">
+              In the morning<span class="bg-emerald-200 px-0.5 rounded font-bold">,</span> I wake up at 6 o'clock. I brush my <span class="bg-emerald-200 px-1 rounded font-bold">teeth</span> and eat <span class="bg-sky-200 px-1 rounded font-bold">eggs and bread for</span> breakfast. Then<span class="bg-emerald-200 px-0.5 rounded font-bold">,</span> I go to school by bus. In the afternoon<span class="bg-emerald-200 px-0.5 rounded font-bold">,</span> I play soccer with my friends and do my homework. <span class="bg-sky-200 px-1 rounded font-bold">My favorite subject is English.</span> I go to bed at 9.
+            </p>
+            <div class="flex flex-wrap gap-3 mt-3 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-200 inline-block"></span> Spelling & Punctuation</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-200 inline-block"></span> Content Expansion</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Revisions Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <h3 class="font-bold text-navy text-sm mb-1"><i class="fa-solid fa-spell-check text-sage mr-1.5"></i>Accuracy & Mechanics</h3>
+            <p class="prose-apa text-sm">Corrected "teets" to "teeth" and added commas after introductory sequencing phrases (<em>In the morning</em>, <em>Then</em>, <em>In the afternoon</em>) to improve readability.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200">
+            <h3 class="font-bold text-navy text-sm mb-1"><i class="fa-solid fa-plus-circle text-sky-600 mr-1.5"></i>Content Expansion</h3>
+            <p class="prose-apa text-sm">Incorporated a breakfast detail and an extra sentence about a favorite school subject in response to the Vocaroo audio prompt.</p>
+          </div>
+        </div>
+
+        <!-- Pedagogical Rationale -->
+        <div class="p-5 rounded-xl bg-slateSoft border-l-4 border-navy">
+          <div class="text-xs font-bold text-navy uppercase tracking-wider mb-1">Pedagogical Rationale</div>
+          <p class="prose-apa">
+            Pairing written comments with a short voice prompt helps elementary learners move from isolated error spotting to meaningful revision. As Adeshina (2024) highlights, digital resources support deeper learning when they guide students to apply feedback actively rather than simply marking items as right or wrong.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: LISTENING & SPEAKING (INTERACTIVE WHEEL) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="7" data-title="Listening & Speaking Game">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 7 • Interactive Listening & Speaking Game</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Listening & Speaking Practice: Daily Routine Challenge</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Live Spinning Wheel -->
+          <div class="lg:col-span-6 flex flex-col items-center bg-slateSoft p-5 rounded-2xl border border-slate-200">
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+              <!-- Pointer Arrow -->
+              <div class="absolute -top-2 z-20 text-navy text-3xl drop-shadow">
+                <i class="fa-solid fa-caret-down"></i>
+              </div>
+              <canvas id="wheelCanvas" width="320" height="320" class="w-full h-full rounded-full shadow-lg border-4 border-white"></canvas>
+            </div>
+            <button id="spinBtn" onclick="spinRoutineWheel()" class="mt-5 px-6 py-2.5 rounded-xl bg-amberAccent hover:bg-amber-600 text-white font-bold text-sm shadow-md transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-rotate"></i> Spin Wheel
+            </button>
+
+            <!-- Result Card -->
+            <div id="wheelResultCard" class="mt-4 w-full p-4 rounded-xl bg-white border border-slate-200 text-center hidden">
+              <div class="text-xs font-bold uppercase text-sage tracking-wider">Selected Prompt</div>
+              <div id="wheelResultText" class="text-base font-bold text-navy mt-1"></div>
+              <p id="wheelSampleDialogue" class="text-xs text-slate-600 italic mt-1"></p>
+              <button onclick="speakWheelPrompt()" class="mt-3 px-4 py-1.5 rounded-lg bg-navy hover:bg-navyDark text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-volume-high"></i> Listen to Model
+              </button>
+            </div>
+          </div>
+
+          <!-- Instructional Context & 3 Steps -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="p-4 rounded-xl bg-sageLight border border-sage/30">
+              <div class="text-xs font-bold text-sage uppercase">Linguistic Objective & Tool</div>
+              <p class="text-sm text-slate-800 mt-1">
+                Students ask and answer simple daily routine questions (<em>"What time do you...?" / "I usually... at..."</em>) using a projected <strong>Wordwall Random Wheel</strong>.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="p-3.5 rounded-xl bg-slateSoft border border-slate-200 flex gap-3 items-start">
+                <span class="w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <p class="text-sm text-slate-700"><strong>Model & Listen:</strong> Teacher plays a brief audio model while displaying visual action icons.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slateSoft border border-slate-200 flex gap-3 items-start">
+                <span class="w-6 h-6 rounded-full bg-sage text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <p class="text-sm text-slate-700"><strong>Spin & Speak:</strong> A student spins the projected wheel and produces a complete oral sentence.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slateSoft border border-slate-200 flex gap-3 items-start">
+                <span class="w-6 h-6 rounded-full bg-amberAccent text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <p class="text-sm text-slate-700"><strong>Peer Follow-Up:</strong> A classmate asks a guided follow-up question in pairs to extend turn-taking.</p>
+              </div>
+            </div>
+
+            <p class="prose-apa bg-slateSoft p-4 rounded-xl border-l-4 border-sage">
+              Consistent with Abdulrahaman et al. (2020), combining visual cues with interactive audio-supported prompts increases student focus, lowers speaking anxiety among A1 learners, and maximizes oral participation even with a single teacher-operated device.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8: ONLINE INTERACTION (LIVE PADLET WALL) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="8" data-title="Online Interaction Wall">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 8 • Interactive Collaborative Board</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Online Interaction Example: "Our Weekend Favorites"</h2>
+        </div>
+
+        <p class="prose-apa">
+          This moderated <strong>Padlet-style wall</strong> illustrates <strong>learner–learner</strong> and <strong>learner–instructor</strong> interaction outside the 65-minute classroom period. As Armakolas et al. (2018) note, structured interaction in digital environments strengthens engagement and effectiveness when learners have clear communicative roles and teacher moderation.
+        </p>
+
+        <!-- Live Interactive Padlet Board -->
+        <div class="bg-slateSoft p-5 rounded-2xl border border-slate-200 space-y-5">
+          <!-- Post Grid -->
+          <div id="padletGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Pre-populated Card 1 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+              <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=500&q=70" alt="Soccer" class="w-full h-28 object-cover" onerror="this.src='https://placehold.co/400x200/1E3A5F/FFFFFF?text=Soccer'" />
+              <div class="p-3.5 flex-1 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-navy text-xs">Carlos M.</span>
+                  <span class="text-[10px] bg-sageLight text-sage font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-check mr-1"></i>Approved</span>
+                </div>
+                <p class="text-xs text-slate-700">"I play soccer with my cousins on Saturday morning!"</p>
+                <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                  <div><strong>Ana L.:</strong> Cool! I like soccer too.</div>
+                  <div class="text-sage"><strong>Ms. Romero:</strong> Great sentence, Carlos!</div>
+                </div>
+              </div>
+            </div>
+            <!-- Pre-populated Card 2 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+              <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=70" alt="Ice cream" class="w-full h-28 object-cover" onerror="this.src='https://placehold.co/400x200/D9822B/FFFFFF?text=Ice+Cream'" />
+              <div class="p-3.5 flex-1 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-navy text-xs">Sofia R.</span>
+                  <span class="text-[10px] bg-sageLight text-sage font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-check mr-1"></i>Approved</span>
+                </div>
+                <p class="text-xs text-slate-700">"On Sunday I eat chocolate ice cream with my family."</p>
+                <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                  <div><strong>Diego P.:</strong> Yummy! What flavor?</div>
+                  <div class="text-sage"><strong>Ms. Romero:</strong> Nice time expression!</div>
+                </div>
+              </div>
+            </div>
+            <!-- Pre-populated Card 3 -->
+            <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200 flex flex-col">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=70" alt="Beach" class="w-full h-28 object-cover" onerror="this.src='https://placehold.co/400x200/2F7A65/FFFFFF?text=Beach'" />
+              <div class="p-3.5 flex-1 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-navy text-xs">Mateo G.</span>
+                  <span class="text-[10px] bg-sageLight text-sage font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-check mr-1"></i>Approved</span>
+                </div>
+                <p class="text-xs text-slate-700">"Sometimes I go to the beach and swim with my dad."</p>
+                <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                  <div><strong>Valeria T.:</strong> That sounds fun!</div>
+                  <div class="text-sage"><strong>Ms. Romero:</strong> Awesome verb choice!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Add Note Form -->
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-plus-circle text-amberAccent"></i> Try Posting a Note or Guided Reply
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="padletName" type="text" placeholder="Your name (e.g., Elena)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-navy" />
+              <input id="padletMessage" type="text" placeholder="Write a weekend sentence..." class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-navy" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillReplyStarter('Cool! I like that too!')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">+ "Cool! I like that too!"</button>
+                <button type="button" onclick="fillReplyStarter('On Saturday I ride my bike at the park.')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">+ "I ride my bike..."</button>
+              </div>
+              <button type="button" onclick="addPadletPost()" class="px-4 py-1.5 rounded-lg bg-sage hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm">
+                <i class="fa-solid fa-paper-plane mr-1"></i> Post to Wall
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 9: COMMUNICATION STRATEGY (PART 1 — INTERACTIVE BUILDER) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="9" data-title="Communication Strategy (Part 1)">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 9 • Communication-Oriented Strategy (1 of 2)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">"Design Your Dream Weekend" Task Builder</h2>
+        </div>
+
+        <p class="prose-apa">
+          Using Task-Based & Communicative Language Teaching, pairs negotiate a weekend schedule from a projected Canva visual menu. Rather than fill-in-the-blank drills, learners use English for a real purpose—reaching agreement. Following TPACK principles (Bueno et al., 2023), the digital menu provides shared visual scaffolding so student-to-student talk stays central.
+        </p>
+
+        <!-- 25-Min Sequence Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-navy text-white">
+            <div class="text-xs uppercase font-bold text-amberLight">Pre-Task • 5 min</div>
+            <div class="text-xs mt-0.5">Model dialogue with projected menu</div>
+          </div>
+          <div class="p-3 rounded-xl bg-sage text-white">
+            <div class="text-xs uppercase font-bold text-emerald-100">Task Cycle • 15 min</div>
+            <div class="text-xs mt-0.5">Pairs negotiate 3 activities & times</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amberAccent text-white">
+            <div class="text-xs uppercase font-bold text-amberLight">Post-Task • 5 min</div>
+            <div class="text-xs mt-0.5">Rehearse oral presentation (Slide 10)</div>
+          </div>
+        </div>
+
+        <!-- Interactive Weekend Menu -->
+        <div class="bg-slateSoft p-5 rounded-2xl border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-navy text-sm flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-amberAccent"></i> Interactive Menu: Select up to 3 Activities
+            </h3>
+            <span id="selectionCounter" class="text-xs font-bold bg-white px-3 py-1 rounded-full border border-slate-200 text-navy">0 / 3 Selected</span>
+          </div>
+
+          <div id="weekendMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Activity cards injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10: COMMUNICATION STRATEGY (PART 2 — PRODUCT & RUBRIC) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="10" data-title="Communication Strategy (Part 2)">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 10 • Communication-Oriented Strategy (2 of 2)</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Expected Product & Quick Assessment Rubric</h2>
+        </div>
+
+        <!-- Live Synced Student Product -->
+        <div class="p-5 rounded-2xl bg-sageLight border-2 border-sage space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">
+              <i class="fa-solid fa-comments mr-1"></i> Negotiated Weekend Mini-Plan (Synced from Slide 9)
+            </span>
+            <button onclick="goToSlide(9)" class="text-xs font-bold text-navy hover:underline">Edit Choices →</button>
+          </div>
+          <p id="liveWeekendSummary" class="prose-apa font-semibold text-navy">
+            "On Saturday at 10:00 a.m., let's play soccer at the park. Then, on Sunday afternoon, let's watch a movie and eat ice cream!"
+          </p>
+        </div>
+
+        <!-- Interactive Self-Check Rubric Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-navy text-white text-xs uppercase tracking-wider">
+                <th class="p-3.5">Criterion</th>
+                <th class="p-3.5">Developing</th>
+                <th class="p-3.5">Achieved</th>
+                <th class="p-3.5 text-center">Check</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm bg-white">
+              <tr>
+                <td class="p-3.5 font-bold text-navy">Task Completion</td>
+                <td class="p-3.5 text-slate-600">Names 1–2 activities with limited time details.</td>
+                <td class="p-3.5 text-slate-700">Plans 3 activities with clear days and times.</td>
+                <td class="p-3.5 text-center"><input type="checkbox" class="w-4 h-4 accent-sage cursor-pointer rubric-check" onchange="updateRubricScore()" /></td>
+              </tr>
+              <tr class="bg-slateSoft/50">
+                <td class="p-3.5 font-bold text-navy">Oral Interaction</td>
+                <td class="p-3.5 text-slate-600">Uses isolated words or reads silently.</td>
+                <td class="p-3.5 text-slate-700">Negotiates with a partner using target phrases.</td>
+                <td class="p-3.5 text-center"><input type="checkbox" class="w-4 h-4 accent-sage cursor-pointer rubric-check" onchange="updateRubricScore()" /></td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-navy">Language Clarity</td>
+                <td class="p-3.5 text-slate-600">Frequent errors block basic meaning.</td>
+                <td class="p-3.5 text-slate-700">Message is understandable with simple A1 structures.</td>
+                <td class="p-3.5 text-center"><input type="checkbox" class="w-4 h-4 accent-sage cursor-pointer rubric-check" onchange="updateRubricScore()" /></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="bg-slateSoft px-4 py-2.5 flex items-center justify-between text-xs font-bold text-navy">
+            <span>Evaluator Self-Check Score:</span>
+            <span id="rubricScoreText" class="text-sage">0 / 3 Criteria Achieved</span>
+          </div>
+        </div>
+
+        <p class="prose-apa bg-slateSoft p-4 rounded-xl border-l-4 border-navy">
+          Unlike mechanical repetition drills, this task requires learners to listen, choose, and agree on real preferences with a peer. The projected Canva menu reduces cognitive load so students focus on meaningful expression rather than memorizing isolated word lists, directly supporting communicative competence and active classroom participation (Adeshina, 2024; Bueno et al., 2023).
+        </p>
+      </section>
+
+      <!-- ==================== SLIDE 11: CRITICAL REFLECTION ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="11" data-title="Critical Reflection">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 11 • Teacher Reflection</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Critical Reflection: Meaningful & Responsible Tech Use</h2>
+        </div>
+
+        <!-- Pull Quote -->
+        <blockquote class="p-6 rounded-2xl bg-gradient-to-r from-navy to-sage text-white shadow-md">
+          <i class="fa-solid fa-quote-left text-amberAccent text-2xl mb-2 block"></i>
+          <p class="text-lg sm:text-xl font-semibold leading-relaxed">
+            “Technology supports 5th-grade EFL learning best when pedagogy leads, equity guides tool selection, and student safety remains non-negotiable.”
+          </p>
+        </blockquote>
+
+        <p class="prose-apa">
+          Integrating technology into elementary EFL instruction is meaningful only when pedagogy leads and tools remain adaptable to real classroom constraints. In a 5th-grade setting where connectivity and personal devices are uneven, effective teaching relies on low-barrier projection, multimodal scaffolding, and offline alternatives that protect equity. Consistent with Akram et al. (2022), teachers’ perceptions and readiness shape whether digital tools deepen engagement or add friction, while Adeshina (2024) underscores that resources transform learning only when tied to clear communicative goals. Equally vital is ethical responsibility: avoiding unnecessary student accounts, protecting privacy, and cultivating respectful digital interaction ensure that innovation remains safe and sustainable.
+        </p>
+
+        <!-- 3 Pillar Badges -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-navy/10 text-navy flex items-center justify-center mb-2">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="font-bold text-navy text-sm">Equity</div>
+            <p class="text-xs text-slate-600 mt-1">Shared projection & offline PDF backups ensure nobody is left behind.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-sage/10 text-sage flex items-center justify-center mb-2">
+              <i class="fa-solid fa-compass"></i>
+            </div>
+            <div class="font-bold text-sage text-sm">Pedagogy First</div>
+            <p class="text-xs text-slate-600 mt-1">Every tool serves clear A1 speaking, listening, and feedback goals.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slateSoft border border-slate-200 text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-amberAccent/15 text-amberAccent flex items-center justify-center mb-2">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="font-bold text-amberAccent text-sm">Ethics & Safety</div>
+            <p class="text-xs text-slate-600 mt-1">No minor accounts, ad-free views, and moderated online spaces.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 12: REFERENCES (APA 7) ==================== -->
+      <section class="slide-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6" data-slide="12" data-title="References (APA 7)">
+        <div class="border-b border-slate-200 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Slide 12 • Academic Sources</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-navy mt-1">References (APA Style, 7th Edition)</h2>
+        </div>
+
+        <div class="bg-slateSoft p-6 sm:p-8 rounded-2xl border border-slate-200">
+          <p class="apa-ref">
+            Abdulrahaman, M. D., Faruk, N., Oloyede, A. A., Surajudeen-Bakinde, N. T., Olawoyin, L. A., Mejabi, O. V., Imam-Fulani, Y. O., Fahm, A. O., &amp; Azeez, A. L. (2020). Multimedia tools in the teaching and learning processes: A systematic review. <em>Heliyon</em>, <em>6</em>(11), 1–14. <a href="https://www.cell.com/action/showPdf?pii=S2405-8440%2820%2932155-1" target="_blank" rel="noopener noreferrer" class="text-navy underline hover:text-sage">https://www.cell.com/action/showPdf?pii=S2405-8440%2820%2932155-1</a>
+          </p>
+          <p class="apa-ref">
+            Adeshina, E. (2024). The transformative role of digital resources in teaching and learning. <em>Open Journal of Educational Development</em>, <em>5</em>(1), 1–9. <a href="https://www.openjournalsnigeria.org.ng/journals/index.php/ojed/article/view/520/246" target="_blank" rel="noopener noreferrer" class="text-navy underline hover:text-sage">https://www.openjournalsnigeria.org.ng/journals/index.php/ojed/article/view/520/246</a>
+          </p>
+          <p class="apa-ref">
+            Akram, H., Abdelrady, A. H., Al-Adwan, A. S., &amp; Ramzan, M. (2022). Teachers’ perceptions of technology integration in teaching-learning practices: A systematic review. <em>Frontiers in Psychology</em>, <em>13</em>, 1–9. <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.920317/full" target="_blank" rel="noopener noreferrer" class="text-navy underline hover:text-sage">https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.920317/full</a>
+          </p>
+          <p class="apa-ref">
+            Armakolas, S., Panagiotakopoulos, C., &amp; Magkaki, F. (2018). Interaction and effectiveness: Theoretical approaches in a teleconference environment. <em>International Journal of Sciences</em>, <em>7</em>(09), 21–26.
+          </p>
+          <p class="apa-ref">
+            Bueno, R., Niess, M., Engin, R., Ballejo, C., &amp; Lieban, D. (2023). Technological pedagogical content knowledge: Exploring new perspectives. <em>Australasian Journal of Educational Technology</em>, <em>39</em>(1), 88–105. <a href="https://ajet.org.au/index.php/AJET/article/view/7970/1976" target="_blank" rel="noopener noreferrer" class="text-navy underline hover:text-sage">https://ajet.org.au/index.php/AJET/article/view/7970/1976</a>
+          </p>
+          <p class="apa-ref mb-0">
+            Chan, R., Tan, M., &amp; Verma, A. (2025). The relationship between teacher digital literacy and the use of technology in learning. <em>International Journal of Educational Narrative</em>, <em>3</em>(2), 133–142. <a href="https://www.researchgate.net/publication/391139366_The_Relationship_between_Teacher_Digital_Literacy_and_the_Use_of_Technology_in_Learning" target="_blank" rel="noopener noreferrer" class="text-navy underline hover:text-sage">https://www.researchgate.net/publication/391139366_The_Relationship_between_Teacher_Digital_Literacy_and_the_Use_of_Technology_in_Learning</a>
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="bg-white border-t border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between no-print">
+      <button id="bottomPrevBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+        <i class="fa-solid fa-arrow-left"></i> Previous
+      </button>
+      <span id="bottomSlideCounter" class="text-xs sm:text-sm font-bold text-navy">Slide 1 of 12</span>
+      <button id="bottomNextBtn" class="px-4 py-2 rounded-xl bg-navy text-white hover:bg-navyDark text-xs sm:text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+        Next <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    // ==================== STATE & NAVIGATION ====================
+    const slideData = [
+      { id: 1, title: "Cover Page", icon: "fa-house" },
+      { id: 2, title: "Contextual Profile", icon: "fa-users" },
+      { id: 3, title: "Technology Integration Map", icon: "fa-diagram-project" },
+      { id: 4, title: "Tool Evaluation (Wordwall)", icon: "fa-clipboard-check" },
+      { id: 5, title: "Feedback Sample (Part 1)", icon: "fa-comment-dots" },
+      { id: 6, title: "Feedback Sample (Part 2)", icon: "fa-check-double" },
+      { id: 7, title: "Listening & Speaking Game", icon: "fa-dharmachakra" },
+      { id: 8, title: "Online Interaction Wall", icon: "fa-table-cells" },
+      { id: 9, title: "Dream Weekend Strategy", icon: "fa-compass" },
+      { id: 10, title: "Expected Product & Rubric", icon: "fa-list-check" },
+      { id: 11, title: "Critical Reflection", icon: "fa-brain" },
+      { id: 12, title: "References (APA 7)", icon: "fa-book" }
+    ];
+
+    let currentSlide = 1;
+    const visitedSlides = new Set([1]);
+
+    function renderSidebar() {
+      const nav = document.getElementById('slideNavList');
+      nav.innerHTML = slideData.map(s => {
+        const isActive = s.id === currentSlide;
+        const isVisited = visitedSlides.has(s.id);
+        return `
+          <button onclick="goToSlide(${s.id})" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition text-xs font-medium ${isActive ? 'bg-amberAccent text-white font-bold shadow' : 'text-slate-200 hover:bg-white/10'}">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : (isVisited ? 'bg-sage text-white' : 'bg-white/10 text-slate-300')}">
+              ${isVisited && !isActive ? '<i class="fa-solid fa-check text-[10px]"></i>' : s.id}
+            </span>
+            <span class="truncate flex-1">${s.title}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateProgressUI() {
+      const visitedCount = visitedSlides.size;
+      const pct = Math.round((visitedCount / 12) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressText').textContent = `${visitedCount} / 12 (${pct}%)`;
+      const counterStr = `Slide ${currentSlide} of 12`;
+      document.getElementById('topSlideBadge').textContent = counterStr;
+      document.getElementById('bottomSlideCounter').textContent = counterStr;
+      document.getElementById('mobileSlideCounter').textContent = counterStr;
+      document.getElementById('topSlideTitle').textContent = slideData[currentSlide - 1].title;
+
+      const atStart = currentSlide === 1;
+      const atEnd = currentSlide === 12;
+      ['topPrevBtn', 'bottomPrevBtn'].forEach(id => document.getElementById(id).disabled = atStart);
+      ['topNextBtn', 'bottomNextBtn'].forEach(id => document.getElementById(id).disabled = atEnd);
+    }
+
+    function goToSlide(num) {
+      if (num < 1 || num > 12) return;
+      stopAudio();
+      currentSlide = num;
+      visitedSlides.add(num);
+      document.querySelectorAll('.slide-panel').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.slide) === num);
+      });
+      renderSidebar();
+      updateProgressUI();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (num === 7) drawWheel();
+      if (num === 10) syncWeekendSummary();
+    }
+
+    document.getElementById('topPrevBtn').onclick = () => goToSlide(currentSlide - 1);
+    document.getElementById('topNextBtn').onclick = () => goToSlide(currentSlide + 1);
+    document.getElementById('bottomPrevBtn').onclick = () => goToSlide(currentSlide - 1);
+    document.getElementById('bottomNextBtn').onclick = () => goToSlide(currentSlide + 1);
+
+    // Mobile sidebar controls
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); overlay.classList.remove('hidden'); }
+    function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); overlay.classList.add('hidden'); }
+    document.getElementById('mobileMenuBtn').onclick = openMobileSidebar;
+    document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
+    overlay.onclick = closeMobileSidebar;
+
+    // ==================== SLIDE 3: INTERACTIVE MAP ====================
+    function selectMapNode(btn, title, desc) {
+      document.querySelectorAll('.map-node').forEach(n => n.classList.remove('ring-4', 'ring-amberAccent/50'));
+      btn.classList.add('ring-4', 'ring-amberAccent/50');
+      document.getElementById('mapFocusTitle').textContent = `Interactive Spotlight: ${title}`;
+      document.getElementById('mapFocusDesc').textContent = desc;
+    }
+
+    // ==================== SLIDE 5 & 6: FEEDBACK & AUDIO ====================
+    function highlightCommentBubble() {
+      const card = document.getElementById('writtenCommentCard');
+      card.classList.add('ring-4', 'ring-amberAccent/40');
+      setTimeout(() => card.classList.remove('ring-4', 'ring-amberAccent/40'), 1500);
+    }
+
+    function speakText(text, statusId) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      const statusEl = statusId ? document.getElementById(statusId) : null;
+      if (statusEl) statusEl.textContent = 'Playing...';
+      utter.onend = () => { if (statusEl) statusEl.textContent = 'Finished'; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playTeacherAudio() {
+      speakText("Strong effort with simple present verbs. Try adding one detail about what you eat for breakfast or your favorite subject.", "audioStatus");
+    }
+
+    function stopAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const st = document.getElementById('audioStatus');
+      if (st) st.textContent = 'Ready';
+    }
+
+    function toggleFeedbackCompare() {
+      const before = document.getElementById('beforeCard');
+      const container = document.getElementById('compareContainer');
+      const hidden = before.classList.toggle('hidden');
+      container.classList.toggle('md:grid-cols-2', !hidden);
+      document.getElementById('toggleCompareBtn').innerHTML = hidden
+        ? '<i class="fa-solid fa-code-compare"></i> Compare Before vs. After'
+        : '<i class="fa-solid fa-eye-slash"></i> Hide Original Draft';
+    }
+
+    // ==================== SLIDE 7: SPINNING RANDOM WHEEL ====================
+    const wheelItems = [
+      { label: "Wake up – 6:00 a.m.", q: "What time do you wake up?", a: "I usually wake up at 6:00 a.m.", color: "#1E3A5F" },
+      { label: "Brush teeth – 6:30 a.m.", q: "What time do you brush your teeth?", a: "I usually brush my teeth at 6:30 a.m.", color: "#2F7A65" },
+      { label: "Eat breakfast – 7:00 a.m.", q: "What time do you eat breakfast?", a: "I usually eat breakfast at 7:00 a.m.", color: "#D9822B" },
+      { label: "Go to school – 7:30 a.m.", q: "What time do you go to school?", a: "I usually go to school at 7:30 a.m.", color: "#2C5282" },
+      { label: "Play soccer – 4:00 p.m.", q: "What time do you play soccer?", a: "I usually play soccer at 4:00 p.m.", color: "#3A8D76" },
+      { label: "Do homework – 5:30 p.m.", q: "What time do you do homework?", a: "I usually do homework at 5:30 p.m.", color: "#B86B1F" }
+    ];
+    let wheelRotation = 0;
+    let activeWheelItem = wheelItems[1];
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+      const sliceAngle = (2 * Math.PI) / wheelItems.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      wheelItems.forEach((item, i) => {
+        const start = i * sliceAngle - Math.PI / 2;
+        const end = start + sliceAngle;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 12px Calibri, Arial, sans-serif";
+        ctx.fillText(item.label, r - 14, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#1E3A5F";
+      ctx.stroke();
+    }
+
+    function spinRoutineWheel() {
+      const btn = document.getElementById('spinBtn');
+      const canvas = document.getElementById('wheelCanvas');
+      btn.disabled = true;
+      const pickedIndex = Math.floor(Math.random() * wheelItems.length);
+      activeWheelItem = wheelItems[pickedIndex];
+      const sliceDeg = 360 / wheelItems.length;
+      const extraSpins = 360 * 5;
+      const targetDeg = 360 - (pickedIndex * sliceDeg + sliceDeg / 2);
+      wheelRotation = wheelRotation + extraSpins + targetDeg - (wheelRotation % 360);
+      canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+      setTimeout(() => {
+        document.getElementById('wheelResultCard').classList.remove('hidden');
+        document.getElementById('wheelResultText').textContent = activeWheelItem.label;
+        document.getElementById('wheelSampleDialogue').textContent = `"${activeWheelItem.q} ${activeWheelItem.a}"`;
+        btn.disabled = false;
+      }, 4300);
+    }
+
+    function speakWheelPrompt() {
+      if (activeWheelItem) speakText(`${activeWheelItem.q} ${activeWheelItem.a}`);
+    }
+
+    // ==================== SLIDE 8: LIVE PADLET WALL ====================
+    function fillReplyStarter(text) {
+      document.getElementById('padletMessage').value = text;
+    }
+
+    function addPadletPost() {
+      const nameInput = document.getElementById('padletName');
+      const msgInput = document.getElementById('padletMessage');
+      const name = (nameInput.value || 'Student Guest').trim();
+      const msg = msgInput.value.trim();
+      if (!msg) return;
+
+      const grid = document.getElementById('padletGrid');
+      const card = document.createElement('div');
+      card.className = "bg-white rounded-xl overflow-hidden shadow-sm border-2 border-amberAccent flex flex-col";
+      card.innerHTML = `
+        <div class="bg-navy/90 text-white p-3 flex items-center justify-between">
+          <span class="font-bold text-xs"><i class="fa-solid fa-user-graduate mr-1"></i>${name.replace(/</g, '&lt;')}</span>
+          <span class="text-[10px] bg-amberAccent text-white font-bold px-2 py-0.5 rounded-full">New Post</span>
+        </div>
+        <div class="p-3.5 flex-1 space-y-2">
+          <p class="text-xs text-slate-700">"${msg.replace(/</g, '&lt;')}"</p>
+          <div class="pt-2 border-t border-slate-100 text-[11px] text-sage">
+            <strong>Ms. Romero:</strong> Thank you for sharing with the class!
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+      nameInput.value = '';
+      msgInput.value = '';
+    }
+
+    // ==================== SLIDE 9 & 10: DREAM WEEKEND BUILDER ====================
+    const weekendOptions = [
+      { id: 'soccer', name: 'play soccer at the park', icon: 'fa-futbol', color: 'text-sage', day: 'Saturday', time: '10:00 a.m.' },
+      { id: 'movie', name: 'watch a movie', icon: 'fa-film', color: 'text-navy', day: 'Saturday', time: '4:00 p.m.' },
+      { id: 'icecream', name: 'eat ice cream', icon: 'fa-ice-cream', color: 'text-amberAccent', day: 'Sunday', time: '3:00 p.m.' },
+      { id: 'bike', name: 'ride a bike', icon: 'fa-bicycle', color: 'text-sage', day: 'Sunday', time: '9:00 a.m.' },
+      { id: 'grandma', name: 'visit grandma', icon: 'fa-house-heart', color: 'text-navy', day: 'Sunday', time: '12:00 p.m.' },
+      { id: 'beach', name: 'go to the beach', icon: 'fa-umbrella-beach', color: 'text-amberAccent', day: 'Saturday', time: '1:00 p.m.' }
+    ];
+    let selectedWeekend = [];
+
+    function renderWeekendMenu() {
+      const grid = document.getElementById('weekendMenuGrid');
+      grid.innerHTML = weekendOptions.map(opt => {
+        const isSel = selectedWeekend.includes(opt.id);
+        return `
+          <div class="p-3.5 rounded-xl bg-white border-2 transition ${isSel ? 'border-sage bg-sageLight/50 shadow-sm' : 'border-slate-200'}">
+            <button type="button" onclick="toggleWeekendOption('${opt.id}')" class="w-full flex items-center justify-between text-left mb-2">
+              <span class="flex items-center gap-2 font-bold text-sm text-navy capitalize">
+                <i class="fa-solid ${opt.icon} ${opt.color}"></i> ${opt.name}
+              </span>
+              <span class="w-5 h-5 rounded-full border flex items-center justify-center text-[10px] ${isSel ? 'bg-sage border-sage text-white' : 'border-slate-300'}">
+                ${isSel ? '<i class="fa-solid fa-check"></i>' : ''}
+              </span>
+            </button>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <select onchange="updateWeekendMeta('${opt.id}', 'day', this.value)" class="px-2 py-1 rounded border border-slate-200 bg-slateSoft">
+                <option value="Saturday" ${opt.day === 'Saturday' ? 'selected' : ''}>Saturday</option>
+                <option value="Sunday" ${opt.day === 'Sunday' ? 'selected' : ''}>Sunday</option>
+              </select>
+              <select onchange="updateWeekendMeta('${opt.id}', 'time', this.value)" class="px-2 py-1 rounded border border-slate-200 bg-slateSoft">
+                <option value="9:00 a.m." ${opt.time === '9:00 a.m.' ? 'selected' : ''}>9:00 a.m.</option>
+                <option value="10:00 a.m." ${opt.time === '10:00 a.m.' ? 'selected' : ''}>10:00 a.m.</option>
+                <option value="1:00 p.m." ${opt.time === '1:00 p.m.' ? 'selected' : ''}>1:00 p.m.</option>
+                <option value="3:00 p.m." ${opt.time === '3:00 p.m.' ? 'selected' : ''}>3:00 p.m.</option>
+                <option value="4:00 p.m." ${opt.time === '4:00 p.m.' ? 'selected' : ''}>4:00 p.m.</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('selectionCounter').textContent = `${selectedWeekend.length} / 3 Selected`;
+    }
+
+    function toggleWeekendOption(id) {
+      if (selectedWeekend.includes(id)) {
+        selectedWeekend = selectedWeekend.filter(x => x !== id);
+      } else if (selectedWeekend.length < 3) {
+        selectedWeekend.push(id);
+      }
+      renderWeekendMenu();
+      syncWeekendSummary();
+    }
+
+    function updateWeekendMeta(id, key, val) {
+      const opt = weekendOptions.find(o => o.id === id);
+      if (opt) opt[key] = val;
+      syncWeekendSummary();
+    }
+
+    function syncWeekendSummary() {
+      const el = document.getElementById('liveWeekendSummary');
+      if (!el) return;
+      if (selectedWeekend.length === 0) {
+        el.textContent = `"On Saturday at 10:00 a.m., let's play soccer at the park. Then, on Sunday afternoon, let's watch a movie and eat ice cream!"`;
+        return;
+      }
+      const phrases = selectedWeekend.map(id => {
+        const o = weekendOptions.find(x => x.id === id);
+        return `on ${o.day} at ${o.time}, let's ${o.name}`;
+      });
+      el.textContent = `"${phrases.map((p, idx) => idx === 0 ? p.charAt(0).toUpperCase() + p.slice(1) : p).join('. Then, ')}!"`;
+    }
+
+    function updateRubricScore() {
+      const checks = document.querySelectorAll('.rubric-check:checked').length;
+      document.getElementById('rubricScoreText').textContent = `${checks} / 3 Criteria Achieved`;
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      updateProgressUI();
+      drawWheel();
+      renderWeekendMenu();
+    });
+  </script>
+</body>
+</html>
